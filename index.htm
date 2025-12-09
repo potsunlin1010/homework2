@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>實證分析作業報告 - 第四組 (Final)</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet" href="style.css">
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    svg: {
+      fontCache: 'global'
+    },
+    options: {
+      enableMenu: false
+    }
+  };
+</script>
+<script type="text/javascript" id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+</script>
+
+</head>
+<body>
+
+<div class="menu-toggle" onclick="toggleMenu()">
+    <span class="menu-icon">☰</span>
+    <span class="menu-text">題目</span>
+</div>
+
+<div class="sidebar-overlay" onclick="toggleMenu()"></div>
+
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">題目 (Final)</div>
+    <a href="#q1" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">🎓</span> Q1 教育報酬 (IV)</a>
+    <a href="#q2" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">🏠</span> Q2 房租與學生</a>
+    <a href="#q3" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">✈️</span> Q3 機票價格</a>
+    <a href="#q4" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">🏭</span> Q4 房價 (DiD)</a>
+    <a href="#q5" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">🇯🇵</span> Q5 旅遊 (Panel)</a>
+</nav>
+
+<div class="container">
+
+    <div class="cover-section">
+        <img src="cover.png" alt="財經資料分析實證分析作業報告封面">
+    </div>
+
+<div class="content-card" id="q1">
+        <div class="card-header">
+            <span class="q-badge">Question 1</span>
+            <h2 class="section-title"><span class="title-icon">🎓</span> 教育報酬率與工具變數 (CARD)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用 CARD.DTA回答以下問題。Card(1995)使用1976年男性的薪資和教育數據 來估計教育報酬率。
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>
+                    首先,對educ(教育年數)、exper(工作年數)、expersq(工作年數的平 方)、black(黑人員工的虛擬變數)、smsa(居住在大都市統計區的虛擬變 數)、south(居住在南方的虛擬變數)和married(婚姻狀態的虛擬變數) 進行 wage 迴歸。請報告迴歸估計結果。
+                    
+                    <div class="sub-q-list">
+                        <div class="sub-q-item"><span class="sub-q-label">i.</span> 請解釋 black 的估計係數。</div>
+                        <div class="sub-q-item"><span class="sub-q-label">ii.</span> 請解釋多增加一年工作年數的偏效應是多少。</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iii.</span> 使用lincom指令,在90%信賴區間下,exper = 10時 exper的偏效應 是多少。(提示:不要忘記平方項。)</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iv.</span> 你能想到其他 Stata 指令來求出 exper在exper = 10時的偏效應嗎?</div>
+                        <div class="sub-q-item">
+                            <span class="sub-q-label">v.</span> 
+                            請執行 predict ehat, residual,並畫出y軸為殘差(ehat),x軸為wage 的圖。你看到了什麼?請描述並解釋。
+                            
+                       
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+reg wage educ exper expersq black smsa south married, r <br>
+lincom exper + 2*expersq*10, level(90) <br>
+margins, dydx(exper) at(exper=10) <br>
+predict ehat, residual <br>
+scatter ehat wage
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =      3,003
+                                                F(7, 2995)        =     151.64
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.2836
+                                                Root MSE          =      222.9
+
+------------------------------------------------------------------------------
+             |               Robust
+        wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        educ |   43.97976   2.467737    17.82   0.000     39.14112    48.81839
+       exper |   45.64486   3.905634    11.69   0.000     37.98686    53.30286
+     expersq |  -1.180542   .1708861    -6.91   0.000    -1.515608   -.8454756
+       black |  <span class="highlight-data-warm">-86.64256</span>   8.999106    -9.63   0.000    -104.2876    -68.9975
+        smsa |   95.19037   8.200966    11.61   0.000     79.11027    111.2705
+       south |  -65.50518   9.047748    -7.24   0.000    -83.24561   -47.76475
+     married |  -15.24362   1.995304    -7.64   0.000    -19.15592   -11.33131
+       _cons |  -284.0907   48.40687    -5.87   0.000    -379.0048   -189.1766
+------------------------------------------------------------------------------
+
+. lincom exper + 2*expersq*10, level(90)
+ ( 1)  exper + 20*expersq = 0
+------------------------------------------------------------------------------
+        wage | Coefficient  Std. err.      t    P>|t|     [90% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |   <span class="highlight-data-warm">22.03403</span>   1.450806    15.19   0.000     <span class="highlight-data-warm">19.64693    24.42113</span>
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果與發現</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>i. black 的估計係數：</strong><br>
+                            係數為 <span class="highlight-data-warm">-86.64</span>。這表示在教育年數、工作經驗等其他條件都相同的情況下，黑人員工的平均薪資比非黑人員工低約 <strong>86.64 美元</strong>。
+                        </li>
+                        <li>
+                            <strong>ii. 多增加一年工作年數的偏效應：</strong><br>
+                            由於模型中包含平方項 <code>expersq</code>，工作經驗對薪資的影響並非固定值。偏效應公式為：
+                            $$\frac{\partial wage}{\partial exper} = \hat{\beta}_{exper} + 2 \cdot \hat{\beta}_{expersq} \cdot exper$$
+                            這意味著每增加一年工作經驗帶來的薪資增長，會隨著年資增加而改變（由於平方項係數為負，顯示邊際效益遞減）。
+                        </li>
+                        <li>
+                            <strong>iii. exper = 10 時的偏效應：</strong><br>
+                            根據 <code>lincom</code> 指令計算，當工作經驗為 10 年時，再多一年經驗預期會增加 <span class="highlight-data-warm">22.03 美元</span> 的薪資。其 90% 信賴區間為 <strong>[19.65, 24.42]</strong>。
+                        </li>
+                         <li>
+                            <strong>iv. 其他 Stata 指令：</strong><br>
+                            可以使用 <code>margins, dydx(exper) at(exper=10)</code> 指令來得到相同的結果。
+                        </li>
+                        <li>
+                            <strong>v. 殘差圖觀察：</strong><br>
+
+   <img src="q1_scatter.jpg" 
+                                 alt="Residual Plot" 
+                                 style="display: block; width: 90%; max-width: 550px; height: auto; margin: 15px auto; border: 1px solid #ddd; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+
+
+
+                            我們觀察上圖發現兩個顯著現象：
+                            <ol>
+                                <li><strong>正相關趨勢：</strong>殘差與薪資呈現明顯的正向關係。</li>
+                                <li><strong>喇叭狀發散：</strong>隨著薪資 (x軸) 增加，殘差 (y軸) 的分佈範圍明顯變寬。這證實了資料存在<strong>異質變異數 (Heteroskedasticity)</strong>。</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>
+                    重新運行迴歸,將Iwage(薪資取對數)作為你的應變數(將wage 替換為 Iwage)。請報告迴歸估計結果。
+                    
+                    <div class="sub-q-list">
+                        <div class="sub-q-item"><span class="sub-q-label">i.</span> 請解釋 black的斜率估計值。這里的估計大小是否與第(a)小題迴歸中 的black 估計相似?(提示:顯示黑人和非黑人工作者的條件均值, 並計算效果的大小。)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+reg lwage educ exper expersq black smsa south married, r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =      3,003
+                                                R-squared         =     0.3133
+------------------------------------------------------------------------------
+             |               Robust
+       lwage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        educ |   .0714983   .0036099    19.81   0.000     .0644201    .0785765
+       black |  <span class="highlight-data-warm">-.1687174</span>   .0173935    -9.70   0.000    -.2028219   -.1346129
+       _cons |   4.902202   .0712499    68.80   0.000     4.762498    5.041906
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果與發現</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>black 的估計係數：</strong><br>
+                            在對數模型中，<code>black</code> 的係數為 <span class="highlight-data-warm">-0.1687</span>。這表示在其他條件不變下，黑人的薪資比非黑人低約 <strong>16.87%</strong>。
+                        </li>
+                        <li>
+                            <strong>與 (a) 小題比較：</strong><br>
+                            在 (a) 小題中我們發現薪資差距約 86 美元。若以該樣本的平均薪資粗估，86 美元確實佔了相當大的比例。兩個模型都一致指出了<strong>顯著且幅度相近的負向種族效應</strong>。對數模型通常在經濟解釋上更為直觀且具備跨群體的比較性。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>
+                    現在使用 fatheduc 和 motheduc(父親和母親的學歷)作為工具變數(IVs) 來解決 educ 變數的內生性問題。
+                    
+                    <div class="sub-q-list">
+                        <div class="sub-q-item"><span class="sub-q-label">i.</span> 使用 fatheduc 和motheduc作為工具變數進行兩階段最小平方估計法 (2SLS-IV)估計。請報告迴歸估計結果。</div>
+                        <div class="sub-q-item"><span class="sub-q-label">ii.</span> 進行2SLS-IV 估計的過度識別檢驗。(提示:estat overid)陳述虛無假 設,並報告檢定統計量。你是否能拒絕虛無假設?</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iii.</span> 比較OLS和2SLS-IV中educ的斜率估計值。你認為這兩個工具變數 是否有效?為什麼?</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+ivregress 2sls lwage exper expersq black smsa south married (educ = fatheduc motheduc), vce(robust) <br>
+estat overid
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Instrumental variables 2SLS regression           Number of obs    =      2,215
+                                                 Wald chi2(7)     =     646.75
+------------------------------------------------------------------------------
+             |               Robust
+       lwage | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        educ |   <span class="highlight-data-warm">.1016713</span>    .013163     7.72   0.000     .0758724    .1274703
+------------------------------------------------------------------------------
+Instrumented: educ
+ Instruments: exper expersq black smsa south married fatheduc motheduc
+
+. estat overid
+  Test of overidentifying restrictions:
+  Score chi2(1)          =  2.13596  (p = <span class="highlight-data-warm">0.1439</span>)
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果與發現</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>i. 迴歸估計結果：</strong><br>
+                            使用父母教育作為工具變數 (2SLS) 後，教育回報率估計值為 <strong>0.1017</strong>。
+                        </li>
+                        <li>
+                            <strong>ii. 過度識別檢驗：</strong><br>
+                            虛無假設 $H_0$ 為「工具變數與誤差項不相關（即工具變數是外生的）」。<br>
+                            檢定統計量 Score chi2(1) = 2.13596，<strong>P-value = 0.1439</strong>。<br>
+                            由於 P > 0.05，我們<strong>無法拒絕虛無假設</strong>。統計上支持這組工具變數是外生的。
+                        </li>
+                         <li>
+                            <strong>iii. 比較與有效性：</strong><br>
+                            OLS 的教育回報率為 0.0715，而 2SLS 上升至 0.1017。這可能暗示 OLS 低估了回報率。雖然統計檢定支持有效性，但在經濟直覺上，父母學歷仍可能透過家庭背景直接影響子女薪資，需謹慎看待。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">d)</span>
+                <div>
+                    現在按照 Card的想法,使用在四年制大學(nearc4)或兩年制大學 (nearc2)附近長大的虛擬變數作為教育的工具變數。
+                    
+                    <div class="sub-q-list">
+                        <div class="sub-q-item"><span class="sub-q-label">i.</span> 這兩個工具變數是否滿足「相關性條件」?為什麼?報告你的估計結 果。</div>
+                        <div class="sub-q-item"><span class="sub-q-label">ii.</span> 使用 nearc4 和nearc2作為工具變數做2SLS-IV估計,並進行過度識別 檢驗。與第(c)小題的估計結果有什麼區別?</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iii.</span> 在fatheduc、motheduc與 nearc4、nearc2 這兩組工具變數中,你更傾 向使用哪一組?為你偏好的工具變數提出強有力的論點。</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iv.</span> 你認為使用所有四個工具變數是一個好主意嗎?為什麼?提供一些估 計結果來支持你的論點。</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+ivregress 2sls lwage exper expersq black smsa south married (educ = nearc4 nearc2), vce(robust) <br>
+estat overid
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Instrumental variables 2SLS regression           Number of obs    =      3,003
+                                                 Wald chi2(7)     =     819.74
+------------------------------------------------------------------------------
+             |               Robust
+       lwage | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        educ |   <span class="highlight-data-warm">.1655672</span>   .0491244     3.37   0.001     .0692851    .2618493
+------------------------------------------------------------------------------
+Instrumented: educ
+ Instruments: exper expersq black smsa south married nearc4 nearc2
+
+. estat overid
+  Test of overidentifying restrictions:
+  Score chi2(1)          =  3.80803  (p = <span class="highlight-data-warm">0.0510</span>)
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果與發現</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>i. 相關性條件：</strong><br>
+                            住得離大學近，上大學成本較低，理論上會增加受教育年數。我們可以檢查第一階段回歸的 F 值，若夠大（通常大於10）則滿足相關性。
+                        </li>
+                        <li>
+                            <strong>ii. 估計結果區別：</strong><br>
+                            使用大學距離作為 IV，教育回報率估計值為 <strong>0.1656</strong>，這比第 (c) 小題的結果 (0.1017) 更高。過度識別檢驗 P 值為 0.0510，位於顯著性邊緣。
+                        </li>
+                        <li>
+                            <strong>iii. 傾向使用哪一組：</strong><br>
+                            我們小組傾向使用 <strong>[大學距離]</strong> 這組。因為「父母教育」容易直接影響子女薪水（違反外生性）。相對來說，「小時候家裡附近有沒有大學」屬於地理因素，對於成年後的薪資較具外生性。
+                        </li>
+                         <li>
+                            <strong>iv. 使用所有四個工具變數：</strong><br>
+                            <strong>這可能不是好主意。</strong> 如果其中一組（如父母教育）是不好的 IV，把它加進來反而會汙染整個模型。IV 應挑選理論上最符合外生性要求的。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>    
+
+
+    <div class="content-card" id="q2">
+        <div class="card-header">
+            <span class="q-badge">Question 2</span>
+            <h2 class="section-title"><span class="title-icon">🏠</span> 大學城租金與學生 (RENTAL)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            請使用 RENTAL.dta 中的數據。包含 1980 年和 1990 年大學城的租金價格和其他變數。這個想法是看看存在更多的學生是否會影響租金水平。未觀察到的效果模型為：
+            <div class="math-display">
+                $$ \log(rent_{it}) = \beta_{1} + \delta \cdot y90_{t} + \beta_{2}\log(pop_{it}) + \beta_{3}\log(avginc_{it}) + \beta_{4}pctstu_{it} + a_{i} + \epsilon_{it} $$
+            </div>
+            其中 <code>y90</code> 是一個虛擬變數，如果年份是 1990 為 1，年份是 1980 則為 0；<code>pop</code> 是城市人口；<code>avginc</code> 是平均收入；而 <code>pctstu</code> 則是學生數量在學年期間佔城市人口的百分比。（需先執行 <code>xtset city y90</code>）
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>使用 pooled OLS 估計方程式並報告你的結果。你如何解釋 $\delta$ 和 $\beta_4$ 的估計值？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtset city y90
+reg lrent y90 lpop lavginc pctstu, r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =        128
+                                                R-squared         =     0.8613
+------------------------------------------------------------------------------
+             |               Robust
+       lrent | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         y90 |   <span class="highlight-data-warm">.2622267</span>   .0579584     4.52   0.000      .1475017    .3769517
+        lpop |   .0406863   .0223732     1.82   0.071        -.0036    .0849726
+     lavginc |   .5714461   .0989016     5.78   0.000      .3756765    .7672157
+      pctstu |   <span class="highlight-data-warm">.0050436</span>   .0011488     4.39   0.000      .0027696    .0073176
+       _cons |  -.5688069   .8506229    -0.67   0.505     -2.252563    1.114949
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>$\delta$ (y90) 的估計值：</strong><br>
+                            係數為 <strong>0.2622</strong>。這表示在控制其他變數不變的情況下，1990 年的平均租金比 1980 年高出約 <strong>26.2%</strong>。這反映了該十年間名目租金的上漲趨勢。
+                        </li>
+                        <li>
+                            <strong>$\beta_4$ (pctstu) 的估計值：</strong><br>
+                            係數為 <strong>0.0050</strong>。這表示學生佔人口比例每增加 1 個百分點 (percentage point)，租金大約會增加 <strong>0.5%</strong>。這顯示學生比例對租金有正向的影響。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>現在使用一階差分法來估計方程式。比較你對 $\beta_4$ 的估計和第(a)小題的結果。學生數量的相對大小是否會影響租金價格？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+reg D.lrent D.lpop D.lavginc D.pctstu, r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =         64
+                                                R-squared         =     0.3223
+------------------------------------------------------------------------------
+             |               Robust
+     D.lrent | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      pctstu |
+         D1. |   <span class="highlight-data-warm">.0112033</span>    .002936     3.82   0.000      .0053305    .0170762
+       _cons |   .3855214   .0487186     7.91   0.000      .2880697    .4829731
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>$\beta_4$ (pctstu) 的估計比較：</strong><br>
+                            使用一階差分法 (First Differencing) 後，<code>pctstu</code> 的係數變為 <strong>0.0112</strong>。
+                            <br>這比 Pooled OLS 的估計值 (0.0050) <strong>大了一倍以上</strong>。
+                        </li>
+                        <li>
+                            <strong>是否影響租金價格？</strong><br>
+                            <strong>是的，而且影響比我們原本以為的更大。</strong> 
+                            <br>Pooled OLS 可能因為遺漏變數偏差 (Omitted Variable Bias) 而低估了學生的影響（例如：學生多的大學城可能有某些特質讓房東不敢漲太多，或者學生聚集在租金較低的區域，如果沒控制城市固定效果，就會低估漲幅）。一旦透過差分消除了城市固定效果，我們發現學生比例增加對推升租金有更強勁的驅動力（每增加 1% 學生比例，租金上漲約 1.12%）。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>通過固定效果模型以驗證你在第(b)小題獲得的估計和標準誤差是否相同。</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtreg lrent y90 lpop lavginc pctstu, fe r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Fixed-effects (within) regression               Number of obs     =        128
+Group variable: city                            Number of groups  =         64
+------------------------------------------------------------------------------
+             |               Robust
+       lrent | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         y90 |   .3855214   .0483114     7.98   0.000      .2889788     .482064
+      pctstu |   <span class="highlight-data-warm">.0112033</span>   <span class="highlight-data-warm">.0029114</span>     3.85   0.000      .0053853    .0170214
+       _cons |   1.409384   1.152597     1.22   0.226      -.893896    3.712665
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>估計值驗證：</strong><br>
+                            固定效果模型 (FE) 估計出的 <code>pctstu</code> 係數為 <strong>0.0112033</strong>，這與第 (b) 小題一階差分 (FD) 的結果 (0.0112033) <strong>完全相同</strong>。
+                        </li>
+                        <li>
+                            <strong>標準誤差驗證：</strong><br>
+                            FE 的標準誤為 <strong>0.0029114</strong>，與 FD 的標準誤 <strong>0.002936</strong> 極為接近（微小差異來自自由度調整方式的不同）。
+                        </li>
+                        <li>
+                            <strong>常數項觀察：</strong><br>
+                            值得注意的是，FD 模型中的截距項 (_cons = 0.3855) 正好等於 FE 模型中 <code>y90</code> 的係數 (0.3855)。這是因為在 FD 模型中，截距項捕捉了時間趨勢的變化 ($\delta$)。
+                            <br>這證實了在只有兩期資料 (T=2) 的情況下，固定效果模型 (FE) 與一階差分模型 (FD) 在數學上是等價的。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="content-card" id="q3">
+        <div class="card-header">
+            <span class="q-badge">Question 3</span>
+            <h2 class="section-title"><span class="title-icon">✈️</span> 航空市場佔有率與票價 (AIRFARE)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用 AIRFARE.dta 中的數據進行問題的分析。我們有興趣估計以下模型：
+            <div class="math-display">
+                $$ \log(fare_{it}) = \delta_{t} + \beta_{1}concen_{it} + \beta_{2}\log(dist_{i}) + \beta_{3}[\log(dist_{i})]^{2} + a_{i} + \epsilon_{it} $$
+            </div>
+            其中 $i$ 表示產品，為一個起迄點，$\delta_t$ 表示我們允許不同年份的截距。<code>concen</code> 定義為最大間航空公司的市場份額。我們想要研究集中度對機票價格的影響。最後，每個產品的距離都是固定的。（需先執行 <code>xtset id year</code>）
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>使用 pooled OLS 估計上述方程式，確保包含年份虛擬值。如果最大間航空公司的市場份額增加 10%，即 <code>concen = 0.10</code>，請問估計的 <code>fare</code> 變化百分比是多少？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtset id year
+reg lfare concen ldist ldistsq i.year, r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =      4,596
+                                                R-squared         =     0.4062
+------------------------------------------------------------------------------
+             |               Robust
+       lfare | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      concen |   <span class="highlight-data-warm">.3601203</span>   .0318147    11.32   0.000      .2977482    .4224925
+       ldist |  -.9016004   .1406543    -6.41   0.000     -1.177351   -.6258503
+     ldistsq |   .1030196   .0104402     9.87   0.000      .0825518    .1234875
+        year |
+        1998 |   .0211244   .0141734     1.49   0.136     -.0066623     .048911
+        1999 |   .0378496   .0144012     2.63   0.009      .0096162    .0660829
+        2000 |    .09987    .0143821     6.94   0.000      .0716742    .1280658
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>計算變化百分比：</strong><br>
+                            <code>concen</code> 的係數為 <strong>0.3601</strong>。
+                            <br>當市場份額增加 0.10 (即 10%) 時，票價的對數變化量為 $0.3601 \times 0.10 = 0.03601$。
+                            <br>換算成百分比變化約為 <strong>3.60%</strong> (精確計算為 $100 \times (e^{0.03601} - 1) \approx 3.67\%$)。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>現在使用隨機效果估計方程式 $\beta_1$ 的估計值發生了什麼變化？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtreg lfare concen ldist ldistsq i.year, re r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Random-effects GLS regression                   Number of obs     =      4,596
+------------------------------------------------------------------------------
+             |               Robust
+       lfare | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      concen |   <span class="highlight-data-warm">.2089935</span>   .0422459     4.95   0.000       .126193    .2917939
+       ldist |  -.8520921   .2720902    -3.13   0.002     -1.385379   -.3188051
+     ldistsq |   .0974604   .0201417     4.84   0.000      .0579833    .1369375
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>$\beta_1$ (concen) 係數變化：</strong><br>
+                            隨機效果模型 (RE) 的估計值為 <strong>0.2090</strong>，相較於 Pooled OLS 的 0.3601 <strong>明顯變小</strong>。
+                            <br>這暗示了如果不控制個體異質性 (unobserved heterogeneity)，我們可能會高估市場集中度對票價的影響。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>現在使用固定效果估計方程式 $\beta_1$ 的固定效果估計值是多少？$\beta_2$ 和 $\beta_3$ 發生了什麼變化？是否符合你的預期？為什麼？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtreg lfare concen ldist ldistsq i.year, fe r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Fixed-effects (within) regression               Number of obs     =      4,596
+------------------------------------------------------------------------------
+             |               Robust
+       lfare | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      concen |    <span class="highlight-data-warm">.168859</span>   .0494587     3.41   0.001      .0718194    .2658985
+       ldist |          <span class="highlight-data-warm">0  (omitted)</span>
+     ldistsq |          <span class="highlight-data-warm">0  (omitted)</span>
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>$\beta_1$ (concen) 估計值：</strong><br>
+                            固定效果模型 (FE) 的係數進一步下降至 <strong>0.1689</strong>。這顯示當我們完全控制了航線的固定特徵後，市場集中度對票價的真實影響力比 OLS 估計的要小一半以上。
+                        </li>
+                        <li>
+                            <strong>$\beta_2$ 和 $\beta_3$ 發生了什麼？</strong><br>
+                            這兩個變數被 Stata <strong>省略 (omitted)</strong> 了。
+                        </li>
+                        <li>
+                            <strong>是否符合預期？為什麼？</strong><br>
+                            <strong>是的，這完全符合預期。</strong>
+                            <br>因為固定效果模型 (Fixed Effects) 的運作原理是利用「組內差異 (Within Variation)」來進行估計。對於同一個航線 (id) 來說，兩地之間的距離 (<code>ldist</code>) 是<strong>不隨時間改變的 (Time-Invariant)</strong>。因此，當模型減去組內平均值時，距離變數就被完全消去變成 0，自然無法估計其係數。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">d)</span>
+                <div>使用 <code>reghdfe</code> 重新估計模型。你得到相同的結果嗎？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+reghdfe lfare concen ldist ldistsq, absorb(id year)
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+HDFE Linear regression                          Number of obs     =      4,596
+Absorbing 2 HDFE groups                         F(   1,   3443) =      32.97
+------------------------------------------------------------------------------
+       lfare | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      concen |    <span class="highlight-data-warm">.168859</span>   .0294101     5.74   0.000      .1111959     .226522
+       ldist |          <span class="highlight-data-warm">0  (omitted)</span>
+     ldistsq |          <span class="highlight-data-warm">0  (omitted)</span>
+       _cons |   4.992577   .0180122   277.18   0.000      4.957261    5.027893
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>結果比較：</strong><br>
+                            是的，我們得到<strong>完全相同的係數結果</strong>。
+                            <br><code>reghdfe</code> 估計出的 <code>concen</code> 係數也是 <strong>0.168859</strong>，且距離變數同樣被省略。這證實了 <code>reghdfe</code> 與 <code>xtreg, fe</code> 在處理這類固定效果模型時的一致性。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">e)</span>
+                <div>你是否相信在航線上有較高的市場份額會提高機票價格？你的最佳估計是什麼？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>結論：</strong><br>
+                            <strong>是的，我相信較高的市場份額會提高機票價格。</strong>
+                            <br>即使在控制了航線固定特徵（如距離、起降機場特性等）以及時間趨勢後，係數依然顯著為正。這符合經濟學直覺：壟斷力越高，定價能力越強。
+                        </li>
+                        <li>
+                            <strong>最佳估計：</strong><br>
+                            我認為 <strong>固定效果模型 (FE)</strong> 的估計值 <strong>0.169</strong> 是最可信的。
+                            <br>因為 Pooled OLS (0.360) 明顯存在遺漏變數偏誤（如未考慮航線特性），而 RE 模型雖然有所修正但仍可能未完全解決內生性問題。FE 模型雖然犧牲了距離變數的估計，但它最乾淨地剔除了不隨時間改變的干擾因素，提供了關於「市場集中度變化」對「票價變化」最穩健的估計。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+   <div class="content-card" id="q4">
+        <div class="card-header">
+            <span class="q-badge">Question 4</span>
+            <h2 class="section-title"><span class="title-icon">🏭</span> 房價與垃圾焚化廠 (KIELMC)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用 kielmc.dta 進行問題的分析。該數據包含了在 North Andover 和 Massachusetts 售出房屋的觀察值。數據有兩個樣本時間：1978 年和 1981 年。1981 年是當地垃圾焚化廠開始建造的年份。因此，1981 年是後期，而 1978 年是前期。我們使用 <code>nearinc</code> 作為一個虛擬變數，用來表示靠近垃圾焚化廠的房屋。換句話說，<code>nearinc</code> 將房屋分為控制組和對照組。
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>計算控制組 (<code>nearinc==1</code>) 在事件前後（1978 年和 1981 年）的兩個平均價格。（使用 <code>price</code> 進行計算）</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+tab nearinc y81, sum(price)
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+            Means, Standard Deviations and Frequencies of selling price
+
+=1 if dist |      =1 if year == 1981
+  <= 15840 |         0          1 |     Total
+-----------+----------------------+----------
+         0 | 82517.228  131902.38 | 104905.16
+         1 | <span class="highlight-data-warm">63692.857</span>   <span class="highlight-data-warm">91946.25</span> | 75465.104
+-----------+----------------------+----------
+     Total | 76628.039  120647.13 |  96100.66
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>靠近焚化廠組 (nearinc=1) 平均價格：</strong><br>
+                            1978 年 (建廠前)：<strong>$63,692.86</strong><br>
+                            1981 年 (建廠後)：<strong>$91,946.25</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>計算對照組 (<code>nearinc==0</code>) 在事件前後（1978 年和 1981 年）的兩個平均價格。（使用 <code>price</code> 進行計算）</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>遠離焚化廠組 (nearinc=0) 平均價格：</strong><br>
+                            根據上述表格 (Row 1)：<br>
+                            1978 年 (建廠前)：<strong>$82,517.23</strong><br>
+                            1981 年 (建廠後)：<strong>$131,902.38</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>
+                    考慮以下模型：
+                    <div class="math-display">
+                        $$ price = \beta_{1} + \beta_{2}y81 + \beta_{3}nearinc + \beta_{4}(y81 \times nearinc) + \epsilon $$
+                    </div>
+                    你能從第(a)和(b)小題的答案中計算出 $\hat{\beta}_{1}, \hat{\beta}_{2}, \hat{\beta}_{3}, \hat{\beta}_{4}$ 的估計值嗎？四個的估計值為多少？
+                </div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">計算過程與結果</div>
+                <div class="box-base box-ans">
+                    我們可以使用 Difference-in-Differences 的定義來手工計算：
+                    <ul>
+                        <li>
+                            <strong>$\hat{\beta}_{1}$ (截距項)：</strong>
+                            即基準組 (nearinc=0, y81=0) 的平均價格。<br>
+                            計算：$82,517.23$
+                        </li>
+                        <li>
+                            <strong>$\hat{\beta}_{2}$ (時間趨勢 y81)：</strong>
+                            即對照組在前後期的價格差異。<br>
+                            計算：$131,902.38 - 82,517.23 = \mathbf{49,385.15}$
+                        </li>
+                        <li>
+                            <strong>$\hat{\beta}_{3}$ (組別差異 nearinc)：</strong>
+                            即前期 (1978) 兩組之間的價格差異。<br>
+                            計算：$63,692.86 - 82,517.23 = \mathbf{-18,824.37}$
+                        </li>
+                        <li>
+                            <strong>$\hat{\beta}_{4}$ (DiD 估計量)：</strong>
+                            即「實驗組的變動」減去「對照組的變動」。<br>
+                            實驗組變動：$91,946.25 - 63,692.86 = 28,253.39$<br>
+                            對照組變動：$131,902.38 - 82,517.23 = 49,385.15$<br>
+                            DiD 計算：$28,253.39 - 49,385.15 = \mathbf{-21,131.76}$
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">d)</span>
+                <div>通過在 Stata 中進行 OLS 估計來確認你在第(c)小題的計算。</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+reg price y81 nearinc y81nrinc, r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =        321
+                                                R-squared         =     0.3562
+------------------------------------------------------------------------------
+             |               Robust
+       price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         y81 |   <span class="highlight-data-warm">49385.15</span>   4275.932    11.55   0.000      40972.36    57797.95
+     nearinc |  <span class="highlight-data-warm">-18824.37</span>    5996.47    -3.14   0.002     -30622.28   -7026.461
+    y81nrinc |  <span class="highlight-data-warm">-21131.76</span>   10070.71    -2.10   0.037     -40945.63   -1317.894
+       _cons |   <span class="highlight-data-warm">82517.23</span>   1882.391    43.84   0.000      78813.67    86220.79
+------------------------------------------------------------------------------
+</pre>
+                </div>
+                 <div class="pill-label pill-ans">驗證</div>
+                <div class="box-base box-ans">
+                    OLS 回歸結果顯示：
+                    $\hat{\beta}_{1}=82517.23$, $\hat{\beta}_{2}=49385.15$, $\hat{\beta}_{3}=-18824.37$, $\hat{\beta}_{4}=-21131.76$。<br>
+                    這與我們在第 (c) 小題的手工計算結果<strong>完全一致</strong>。
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">e)</span>
+                <div>解釋你對 $\beta_1, \beta_2, \beta_3, \beta_4$ 估計的理解。你認為你的估計是真實參數的一致估計值嗎？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>係數解釋：</strong>
+                            <ul>
+                                <li>$\beta_1$ (82,517)：1978 年遠離焚化廠地區的平均房價。</li>
+                                <li>$\beta_2$ (49,385)：1978 年至 1981 年間的房價自然漲幅（時間趨勢）。</li>
+                                <li>$\beta_3$ (-18,824)：在焚化廠還沒蓋之前，靠近焚化廠的房子平均比遠處便宜 18,824 美元（原本的區位價差）。</li>
+                                <li>$\beta_4$ (-21,131)：這是最重要的 <strong>DiD 估計值</strong>。它表示「焚化廠的興建」導致附近房價<strong>額外下跌了 21,131 美元</strong>（相對於如果沒有蓋焚化廠的預期價格）。</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>一致性 (Consistency)：</strong><br>
+                            如果我們假設滿足<strong>「平行趨勢假設 (Parallel Trend Assumption)」</strong>，即如果沒有蓋焚化廠，nearinc=1 的房價漲幅會跟 nearinc=0 的漲幅一樣，那麼這個估計值就是一致的。
+                            <br>從結果來看，$\beta_4$ 顯著為負 (p=0.037 < 0.05)，支持了焚化廠對房價有負面影響的假說。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+   <div class="content-card" id="q5">
+        <div class="card-header">
+            <span class="q-badge">Question 5</span>
+            <h2 class="section-title"><span class="title-icon">🇯🇵</span> 日本旅遊人數與貿易爭端 (JPVIS)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用 jpvis.dta 進行問題的分析。這個數據集是一個月度 panel 資料，其中包括每月來自不同國家到日本的遊客數量。以下你將從頭開始對數據集進行 DD 估計。我們主要關注的是日本與韓國的貿易爭端對遊客流動的影響。
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>首先使用 <code>egen cid = group(country)</code> 指令從 <code>country</code> 生成一個 panel 變數 <code>cid</code>。然後從 <code>date</code> 中創建月份和年份變數，並將年份和月份組合成一個時間變數。此數據是否為 balanced panel？為什麼？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+egen cid = group(country) <br><br>
+
+* 處理時間格式 (date 為 YYYYMM 格式) <br>
+gen year_val = int(date/100)  <br>
+gen month_val = mod(date, 100)  <br>
+gen ym = ym(year_val, month_val)  <br>
+format ym %tm <br>
+xtset cid ym
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Panel variable: cid (strongly balanced)
+ Time variable: ym, 2015m1 to 2019m12
+         Delta: 1 month
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>是否為 Balanced Panel？</strong><br>
+                            <strong>是的，它是 Strongly Balanced。</strong>
+                        </li>
+                        <li>
+                            <strong>為什麼？</strong><br>
+                            因為資料集中的每一個橫斷面單位（國家，共 8 個）在每一個時間點（月份，從 2015m1 到 2019m12 共 60 個月）都有完整的觀測值，沒有任何遺漏數據。總觀測值數量為 $8 \times 60 = 480$ 筆。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>
+                    考慮以下模型：
+                    <div class="math-display">
+                        $$ \ln(tourist_{it}) = \beta_{1} + \beta_{2}post_{it} + \beta_{3}treated_{it} + \beta_{4}(post_{it} \times treated_{it}) + \epsilon_{it} $$
+                    </div>
+                    其中 $i$ 為國家，$t$ 為月份，<code>post</code> 表示 2019 年 6 月後的月份，而 <code>treated</code> 表示來自韓國的遊客。估計此模型並報告你的估計結果。$\beta_4$ 估計，即 DD 估計，它表示什麼？（提示：當值較小時，對數百分比變化的解釋只能作為一個很好的近似。在這裡,你需要使用指數函數從估計值去計算真實百分比變化。）
+                </div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+gen ltourist = log(tourist) <br>
+gen post = (ym >= tm(2019m6)) <br>
+gen treated = (country == "korea") <br>
+gen did = post * treated <br>
+reg ltourist post treated did, r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =        480
+                                                R-squared         =     0.6205
+------------------------------------------------------------------------------
+             |               Robust
+    ltourist | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        post |    .314897   .0972816     3.24   0.001      .1237425    .5060515
+     treated |   2.540038   .0536776    47.32   0.000      2.434563    2.645512
+         did |  <span class="highlight-data-warm">-.8075015</span>   .2007146    -4.02   0.000     -1.201898   -.4131053
+       _cons |   10.56112   .0352962   299.21   0.000      10.49176    10.63047
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>DiD 估計 ($\beta_4$)：</strong><br>
+                            估計值為 <strong>-0.8075</strong>。
+                        </li>
+                        <li>
+                            <strong>它表示什麼？</strong><br>
+                            這表示日本與韓國的貿易爭端對韓國遊客數量造成了顯著的負面衝擊。
+                        </li>
+                        <li>
+                            <strong>真實百分比變化：</strong><br>
+                            由於係數較大，直接解釋為 -80% 並不準確。根據提示使用指數函數計算：
+                            $$ \% \Delta = 100 \times (e^{-0.8075} - 1) \approx -55.40\% $$
+                            這意味著貿易爭端導致來自韓國的遊客數量<strong>減少了約 55.4%</strong>。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>
+                    考慮雙向固定效果格式：
+                    <div class="math-display">
+                        $$ \ln(tourist_{it}) = \beta(post_{it} \times treated_{it}) + \delta_{t} + \mu_{i} + \epsilon_{it} $$
+                    </div>
+                    其中 $\delta_t$ 是時間的固定效果，$\mu_i$ 是國家的固定效果。估計此固定效果模型並報告你的結果。解釋 $\beta$ 的估計。你有相同的 DD 估計嗎？為什麼？
+                </div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtreg ltourist did i.ym, fe r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Fixed-effects (within) regression               Number of obs     =        480
+Group variable: cid                             Number of groups  =          8
+------------------------------------------------------------------------------
+             |               Robust
+    ltourist | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         did |  <span class="highlight-data-warm">-.8075015</span>   .0573081   -14.09   0.000     -.9430136   -.6719894
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>$\beta$ 的估計值：</strong><br>
+                            係數為 <strong>-0.8075</strong>。
+                        </li>
+                        <li>
+                            <strong>你有相同的 DD 估計嗎？</strong><br>
+                            <strong>是的，完全相同。</strong>
+                        </li>
+                        <li>
+                            <strong>為什麼？</strong><br>
+                            因為這是一個 Balanced Panel，且模型中沒有其他的控制變數。在這種情況下，標準的 OLS DiD 估計量（Q5b）在數學上等價於雙向固定效果模型（Two-Way FE）的估計量。FE 模型只是用一組虛擬變數吸收了原本 OLS 中的 `post`（時間效應）和 `treated`（個體效應），留下的交互作用項係數自然保持不變。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">d)</span>
+                <div>
+                    現在考慮將國家特定的線性時間趨勢加入固定效果模型中：
+                    <div class="math-display">
+                        $$ \ln(tourist_{it}) = \beta(post_{it} \times treated_{it}) + \delta_{t} + \mu_{i} + \gamma_{i} \times t + \epsilon_{it} $$
+                    </div>
+                    估計此模型並報告你的結果。與之前的估計結果相比，你是否看到任何不同？線性時間趨勢捕捉到了什麼？
+                </div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">
+xtreg ltourist did i.ym c.ym#i.cid, fe r
+                </div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Fixed-effects (within) regression               Number of obs     =        480
+Group variable: cid                             Number of groups  =          8
+------------------------------------------------------------------------------
+             |               Robust
+    ltourist | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         did |  <span class="highlight-data-warm">-.8577082</span>   .0382312   -22.43   0.000     -.9481107   -.7673056
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>結果比較：</strong><br>
+                            加入線性時間趨勢後，`did` 的係數變為 <strong>-0.8577</strong>。這與之前的 -0.8075 相比，數值略微變負（影響變大），但整體差異不大，且依然高度顯著。這表明我們的結論是穩健的。
+                        </li>
+                        <li>
+                            <strong>線性時間趨勢捕捉到了什麼？</strong><br>
+                            它捕捉了每個國家自身遊客數量的<strong>長期增長或衰退趨勢</strong>（例如：某些國家的遊客可能因為經濟成長而逐年自然增加）。如果不控制這個趨勢，我們可能會誤把「原本就在減少的趨勢」算在貿易戰頭上，或者反之。加入此控制項後，我們能更純粹地分離出貿易戰這個「單一事件」造成的額外衝擊。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+<button onclick="window.print()" class="print-btn">🖨️ 列印報告</button>
+
+<script src="script.js"></script>
+
+</body>
+</html>
